@@ -89,6 +89,8 @@ The app needs a **company database** (one row per contact) and an **outreach tra
 
 Ask the previous committee to share both spreadsheets with you through Google Drive, then follow [Taking Over Existing Spreadsheets](sheet-templates/README.md#taking-over-existing-spreadsheets). It covers sharing, replacing the old member list and removing old access. These sheets hold personal contact details, so share them only with people who need them.
 
+The company database also has a `Contacts to Review` tab. It holds contacts collected by the previous committee that are **not yet in the company list**. The app does not read it, so check each one and add the ones you want through the app.
+
 ### Start From the Blank Templates (Alternative)
 
 Follow [Setup](sheet-templates/README.md#setup). One step is easy to miss. In the company database, rename the tab `AUTOMATION ONLY` to `[AUTOMATION ONLY] Compiled Company List`.
