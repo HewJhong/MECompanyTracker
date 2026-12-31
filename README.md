@@ -1,6 +1,6 @@
 # Outreach Tracker
 
-A web app for the Monash Mind Engine company committee. It keeps track of which companies to contact, who is contacting them, how they replied and which sponsorship tier they registered for.
+A web app for the company committee of the Monash MIND ENGINE Expo. It keeps track of which companies to contact, who is contacting them, how they replied and which sponsorship tier they registered for.
 
 - The data lives in **two Google Sheets**. There is no separate database.
 - People sign in with Google. **Only emails listed in the committee tab can sign in.**
