@@ -4,6 +4,7 @@ import {
     getEmailScheduleSettings,
     computeTimeSlotsWithExisting,
 } from '../../../lib/email-schedule';
+import { requireCommitteeMember } from '../../../lib/authz';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method !== 'GET') {
@@ -11,6 +12,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     try {
+        const ctx = await requireCommitteeMember(req, res);
+        if (!ctx) return;
+
         const { date, count, startTime } = req.query;
 
         if (!date || typeof date !== 'string') {
