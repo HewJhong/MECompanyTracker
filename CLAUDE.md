@@ -70,8 +70,8 @@ sheet-templates/                # Blank spreadsheets and column descriptions
 
 ### Sign-In and Authorization
 
-- Google sign-in through NextAuth accepts **any Google account**. The domain restriction in `lib/auth.ts` is commented out.
-- Access is decided per request. People must be listed in the `Committee_Members` tab to read data, and their role decides what they can change. Most routes use the `require*` guards in `lib/authz.ts`; a few maintenance routes check for superadmin themselves.
+- Google sign-in through NextAuth only admits accounts whose email is in the `Committee_Members` tab. Others return to the landing page with a message, and sign-in is also refused when the list cannot be read.
+- Access is also decided per request, so a removed member's existing session cannot read data. People must be listed in the `Committee_Members` tab to read data, and their role decides what they can change. Most routes use the `require*` guards in `lib/authz.ts`; a few maintenance routes check for superadmin themselves.
 - Superadmins can view the app as another member. Edits are blocked while doing so unless `ALLOW_IMPERSONATION_EDITS` is set.
 - `/api/v1/companies` uses the `x-api-key` header checked against `COMPANIES_API_KEY`, not a sign-in session.
 - `MAINTENANCE_MODE` blocks every non-auth API route and shows the maintenance page (`middleware.ts`).

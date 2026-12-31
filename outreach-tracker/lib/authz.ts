@@ -112,8 +112,8 @@ export async function requireAuthzContext(req: NextApiRequest, res: NextApiRespo
 }
 
 /**
- * For reads. Google sign-in accepts any account, so a session alone is not enough:
- * the caller must be listed in Committee_Members.
+ * For reads. A session can outlive a removal from the committee, so a session alone
+ * is not enough: the caller must still be listed in Committee_Members.
  */
 export async function requireCommitteeMember(req: NextApiRequest, res: NextApiResponse) {
     const ctx = await requireAuthzContext(req, res);

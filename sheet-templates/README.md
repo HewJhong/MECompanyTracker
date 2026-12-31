@@ -50,7 +50,7 @@ In the **outreach tracker**, open `Committee_Members` and fill row 2:
 | B | Email | The exact address you sign in to Google with |
 | C | Role | `superadmin` |
 
-`superadmin` is needed for database sync, ID gap repair and viewing the app as another member. Only people listed in this tab can read data, so signing in with Google is not enough. A tab with only the header row makes the app answer "Could not verify committee membership". The app caches this list for 30 seconds.
+`superadmin` is needed for database sync, ID gap repair and viewing the app as another member. Only people listed in this tab can sign in and read data. A tab with only the header row refuses every sign-in with a "try again" message. The app caches this list for 30 seconds.
 
 Later members take one of these roles, in any letter case: `superadmin`, `admin`, `member` or `committee member`. A blank role is read as `Committee Member`. Any other role can view but not edit. Name is required, and rows without one are ignored. Use the same name wherever a person is assigned to a company.
 
