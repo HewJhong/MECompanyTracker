@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getGoogleSheetsClient } from '../../../lib/google-sheets';
 import { getCompanyDatabaseSheet } from '../../../lib/spreadsheet-utils';
 import { requireEffectiveAdmin } from '../../../lib/authz';
+import { TRACKER_COLUMN, trackerColumnIndex } from '../../../lib/tracker-sheet-columns';
 
 export default async function handler(
     req: NextApiRequest,
@@ -27,10 +28,10 @@ export default async function handler(
         const sheetName = sheet.properties?.title;
 
         // Fetch wide range to get relevant fields for comparison
-        // A: ID, B: Name, C: Contact Status, D: Relationship Status, H: PIC, N: Remarks
+        // A: ID, B: Name, C: Contact Status, D: Relationship Status, H: PIC, O: Remarks
         const response = await sheets.spreadsheets.values.get({
             spreadsheetId: trackerSpreadsheetId,
-            range: `${sheetName}!A2:N`,
+            range: `${sheetName}!A2:${TRACKER_COLUMN.remarks}`,
         });
         const rows = response.data.values || [];
 
@@ -88,7 +89,7 @@ export default async function handler(
                 contactStatus: row[2] || '',      // Column C
                 relationshipStatus: row[3] || '',  // Column D
                 pic: row[7] || '',                 // Column H
-                remarks: row[13] || '',            // Column N
+                remarks: row[trackerColumnIndex(TRACKER_COLUMN.remarks)] || '',
                 rowIndex: index + 2,
                 confidence: 1.0, // Exact string match after normalization
                 contacts: contactsMap.get(id) || [] // Attach contacts

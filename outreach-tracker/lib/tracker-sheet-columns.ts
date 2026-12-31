@@ -27,6 +27,20 @@ export const TRACKER_ROW_INDEX = {
     daysAttending: 13,
 } as const;
 
+/** 0-based index of a tracker column letter. */
+export function trackerColumnIndex(column: string): number {
+    return column.charCodeAt(0) - 'A'.charCodeAt(0);
+}
+
+/** Full A to P tracker row with each value in its column; columns not given stay blank. */
+export function buildTrackerRow(fields: Partial<Record<keyof typeof TRACKER_COLUMN, string>>): string[] {
+    const row = Array<string>(trackerColumnIndex(TRACKER_COLUMN.lastUpdate) + 1).fill('');
+    for (const [field, value] of Object.entries(fields)) {
+        row[trackerColumnIndex(TRACKER_COLUMN[field as keyof typeof TRACKER_COLUMN])] = value;
+    }
+    return row;
+}
+
 /** Keys match `/api/update` `updates` payload field names. */
 export const TRACKER_FIELD_TO_COLUMN: Record<string, string> = {
     companyName: TRACKER_COLUMN.companyName,

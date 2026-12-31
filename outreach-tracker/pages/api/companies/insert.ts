@@ -3,6 +3,7 @@ import { getGoogleSheetsClient } from '../../../lib/google-sheets';
 import { getCompanyDatabaseSheet } from '../../../lib/spreadsheet-utils';
 import { cache } from '../../../lib/cache';
 import { requireEffectiveAdmin, formatActorLabel } from '../../../lib/authz';
+import { buildTrackerRow } from '../../../lib/tracker-sheet-columns';
 
 // Sanitize user input to prevent formula injection and other issues
 function sanitizeInput(input: string, maxLength: number = 500): string {
@@ -209,19 +210,14 @@ export default async function handler(
         });
 
         // 9. Insert new company in Tracker
-        const newTrackerRow = [
-            insertAtId,
-            sanitizedName,
-            'To Contact', // Status
-            '', // Urgency Score
-            'Unassigned', // Assigned PIC
-            '0', // Follow Ups Completed
-            '', // Sponsorship Tier
-            '', // Remarks
-            new Date().toISOString(), // Last Updated
-            '', // Last Company Activity
-            '' // Last Contact
-        ];
+        const newTrackerRow = buildTrackerRow({
+            companyId: insertAtId,
+            companyName: sanitizedName,
+            contactStatus: 'To Contact',
+            assignedPic: 'Unassigned',
+            followUpsCompleted: '0',
+            lastUpdate: new Date().toISOString(),
+        });
 
         await sheets.spreadsheets.values.append({
             spreadsheetId: trackerSpreadsheetId,
