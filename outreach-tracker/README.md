@@ -42,14 +42,4 @@ MAINTENANCE_MODE=0 \
 ./outreach-tracker/deploy.sh
 ```
 
-This creates a revision with no traffic. Promote it separately. See `docs/deployment/GITHUB_ACTIONS_SETUP.md` for setup.
-
-### Deployment Guides
-
-For detailed information on the deployment process, configuration, and security, refer to:
-
-- [Cloud Run Deployment Guide](file:///Users/jinhong/Documents/My Projects/ME Company Tracker/docs/deployment/CLOUD_RUN_DEPLOYMENT.md)
-- [Outreach Tracker Deployment Plan](file:///Users/jinhong/Documents/My Projects/ME Company Tracker/docs/deployment/outreach_tracker_deployment_plan.md)
-- [Security Best Practices](file:///Users/jinhong/Documents/My Projects/ME Company Tracker/docs/deployment/SECURITY_BEST_PRACTICES.md)
-
-## Learn More
+This creates a revision with no traffic. Promote it separately. See [GitHub Actions setup](../docs/deployment/GITHUB_ACTIONS_SETUP.md) for setup, and [spreadsheet setup](../sheet-templates/README.md) for the two Google Sheets.

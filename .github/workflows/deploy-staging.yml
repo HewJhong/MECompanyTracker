@@ -1,6 +1,6 @@
 # Deploy an Outreach Tracker revision to the isolated staging service with zero traffic.
-# Task 2 must provision the staging service, identity, secrets, OAuth callback, and
-# source Sheets before this workflow is run.
+# Provision the staging service, identity, secrets, OAuth callback, and spreadsheets
+# before running this workflow. See docs/deployment/GITHUB_ACTIONS_SETUP.md.
 
 name: Deploy Outreach Tracker Staging Candidate
 
@@ -83,7 +83,7 @@ jobs:
             exit 1
           fi
           if [[ "$STAGING_BOUNDARIES_VERIFIED" != "true" ]]; then
-            echo "Task 2 staging boundaries have not been marked verified." >&2
+            echo "Staging boundaries have not been marked verified (STAGING_BOUNDARIES_VERIFIED)." >&2
             exit 1
           fi
           if [[ ! "$REVISION_SUFFIX" =~ ^[a-z][a-z0-9-]{0,36}[a-z0-9]$ ]]; then
@@ -154,4 +154,4 @@ jobs:
         run: |
           echo "Staging candidate deployed with zero service traffic."
           echo "A temporary tag creates a directly reachable URL; remove it after smoke testing."
-          echo "Do not promote the revision until Task 2 isolation and source-data controls are verified."
+          echo "Do not promote the revision until staging isolation and source-data controls are verified."
