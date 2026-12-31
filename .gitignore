@@ -30,6 +30,12 @@ githubactions_*.json
 Sample*.xlsx
 sample*.csv
 
+# Local contact lists and related scripts
+docs/*contacts*
+
+# Local run logs
+*.ndjson
+
 # Local data directories
 /data/
 /sample-data/
