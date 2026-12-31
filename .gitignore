@@ -225,3 +225,6 @@ lib-cov
 
 # Sentry
 .sentryclirc
+
+# Blank spreadsheet templates, header rows only
+!sheet-templates/*.xlsx
