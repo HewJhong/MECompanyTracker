@@ -143,7 +143,7 @@ Google Cloud Run provides two URL formats. Use the **long URL** everywhere.
 
 **✅ CORRECT - Long URL (project-based):**
 ```
-https://your-service-479012214712.us-central1.run.app
+https://your-service-PROJECT_NUMBER.us-central1.run.app
 ```
 
 **❌ WRONG - Short URL (hash-based):**
@@ -171,7 +171,7 @@ echo $SERVICE_URL
 
 2. **Google OAuth Console:**
    - Go to: https://console.cloud.google.com/apis/credentials
-   - Add: `https://your-service-479012214712.us-central1.run.app/auth/callback`
+   - Add: `https://your-service-PROJECT_NUMBER.us-central1.run.app/auth/callback`
 
 3. **NEVER mix short and long URLs** - pick one format and use it everywhere
 
@@ -386,7 +386,7 @@ gcloud run services describe your-service \
 2. Click your OAuth 2.0 Client ID
 3. Under "Authorized redirect URIs", add:
    ```
-   https://your-service-479012214712.us-central1.run.app/auth/callback
+   https://your-service-PROJECT_NUMBER.us-central1.run.app/auth/callback
    ```
    (Use the EXACT URL from `$SERVICE_URL`)
 4. Click "Save"
@@ -416,7 +416,7 @@ gcloud run services describe your-service --region us-central1 \
   --format='yaml(spec.template.spec.containers[0].env)' | grep REDIRECT_URI
 ```
 
-Expected: `https://your-service-479012214712.us-central1.run.app/auth/callback`
+Expected: `https://your-service-PROJECT_NUMBER.us-central1.run.app/auth/callback`
 
 ### ✅ Google OAuth Console
 

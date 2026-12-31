@@ -52,7 +52,7 @@ Deploy the ME Company Tracker (Outreach Tracker) Next.js application to Google C
    - **Dependencies**: None
    - **Risk**: Low
    - **Required Variables**:
-      - `GOOGLE_SERVICE_ACCOUNT_EMAIL` = jhewcompanytracker@company-tracker-485803.iam.gserviceaccount.com
+      - `GOOGLE_SERVICE_ACCOUNT_EMAIL` = SERVICE_ACCOUNT_NAME@YOUR_PROJECT_ID.iam.gserviceaccount.com
       - `GOOGLE_PRIVATE_KEY` = [Private key available in .env.local]
       - `SPREADSHEET_ID_1` = 1OJPyRcnpLy7z4cEP8inZhnkza6yCqf7PC9wVW3TvXag
       - `SPREADSHEET_ID_2` = 1VzMVzeyb2PaZGd2RzwFYLk18nv1oAWnCg54OYOHTUHo
@@ -67,8 +67,8 @@ Deploy the ME Company Tracker (Outreach Tracker) Next.js application to Google C
       - [x] Google Cloud account created
       - [x] Billing enabled
       - [x] `gcloud` CLI installed (version 553.0.0)
-      - [x] Project ID identified: swiftinvite
-   - **✅ COMPLETED**: gcloud CLI verified, project 'swiftinvite' active
+      - [x] Project ID identified: YOUR_PROJECT_ID
+   - **✅ COMPLETED**: gcloud CLI verified, project 'YOUR_PROJECT_ID' active
 
 ---
 

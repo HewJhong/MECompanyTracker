@@ -11,12 +11,13 @@ This workflow describes how to push updates to the Outreach Tracker on Google Cl
 To deploy your latest local changes:
 
 ```bash
-gcloud run deploy outreach-tracker \
-  --source . \
-  --project company-tracker-485803 \
-  --region us-central1 \
-  --allow-unauthenticated
+GCLOUD_PROJECT=YOUR_PROJECT_ID \
+REVISION_SUFFIX=reviewed-candidate \
+MAINTENANCE_MODE=0 \
+./outreach-tracker/deploy.sh
 ```
+
+This creates a revision with no traffic. Promote it separately. See `docs/deployment/GITHUB_ACTIONS_SETUP.md` for setup.
 
 ## Detailed Documentation
 

@@ -15,7 +15,7 @@ Deploy the latest changes of the ME Company Tracker application to Google Cloud 
      ```bash
      cd outreach-tracker && gcloud run deploy outreach-tracker \
        --source . \
-       --project company-tracker-485803 \
+       --project YOUR_PROJECT_ID \
        --region us-central1 \
        --allow-unauthenticated
      ```

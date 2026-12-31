@@ -194,7 +194,7 @@ EOF
 gcloud auth login
 
 # Set your project ID
-gcloud config set project swiftinvite
+gcloud config set project YOUR_PROJECT_ID
 
 # Enable required APIs (for SQLite deployment)
 gcloud services enable run.googleapis.com

@@ -6,9 +6,11 @@ The protected GitHub Actions workflows are preferred. These local commands are f
 
 ## Create a zero-traffic candidate
 
-From the repository root:
+Replace `YOUR_PROJECT_ID` with your Google Cloud project id. From the repository root:
 
 ```bash
+export GCLOUD_PROJECT=YOUR_PROJECT_ID
+
 REVISION_SUFFIX=sheets-freeze-bootstrap \
 MAINTENANCE_MODE=1 \
 ./outreach-tracker/deploy.sh
@@ -28,7 +30,7 @@ The script builds locally, deploys with `--no-traffic`, and prints the service t
 Override the target only when intentionally working with another isolated environment:
 
 ```bash
-GCLOUD_PROJECT=company-tracker-485803 \
+GCLOUD_PROJECT=YOUR_PROJECT_ID \
 GCLOUD_REGION=us-central1 \
 CLOUD_RUN_SERVICE=outreach-tracker \
 REVISION_SUFFIX=reviewed-candidate \
@@ -53,7 +55,7 @@ Remove the temporary tag after verification:
 
 ```bash
 gcloud run services update-traffic outreach-tracker \
-  --project company-tracker-485803 \
+  --project YOUR_PROJECT_ID \
   --region us-central1 \
   --remove-tags sheets-freeze-bootstrap
 ```
@@ -64,7 +66,7 @@ Use **Actions → Promote Outreach Tracker Revision** whenever possible. For an 
 
 ```bash
 gcloud run services update-traffic outreach-tracker \
-  --project company-tracker-485803 \
+  --project YOUR_PROJECT_ID \
   --region us-central1 \
   --to-revisions outreach-tracker-EXACT-REVISION=100
 ```
@@ -73,7 +75,7 @@ Then verify:
 
 ```bash
 gcloud run services describe outreach-tracker \
-  --project company-tracker-485803 \
+  --project YOUR_PROJECT_ID \
   --region us-central1 \
   --format='table(status.traffic.revisionName,status.traffic.percent,status.traffic.tag,status.traffic.url)'
 ```

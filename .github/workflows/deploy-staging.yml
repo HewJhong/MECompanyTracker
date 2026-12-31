@@ -31,8 +31,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PROJECT_ID: company-tracker-485803
-  REGION: us-central1
   SERVICE_NAME: outreach-tracker-staging
 
 jobs:
@@ -41,11 +39,23 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: staging
+    # Job-level so that environment-scoped variables resolve.
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION || 'us-central1' }}
     defaults:
       run:
         working-directory: outreach-tracker
 
     steps:
+      - name: Require Google Cloud project setting
+        working-directory: .
+        run: |
+          if [[ -z "$PROJECT_ID" ]]; then
+            echo "Set the GCP_PROJECT_ID variable in GitHub. See docs/deployment/GITHUB_ACTIONS_SETUP.md." >&2
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v4
 

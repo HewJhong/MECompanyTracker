@@ -11,6 +11,36 @@ The repository has four separate CI and release workflows:
 
 Pushing or merging application code does not deploy it and cannot promote a revision.
 
+## Values the new owner sets
+
+The previous deployment no longer exists. Set up your own Google Cloud project, then set each value once.
+
+| Value | Where to set it | Used by |
+|---|---|---|
+| `GCP_PROJECT_ID` (required) | GitHub **Settings → Secrets and variables → Actions → Variables**. A variable on the `production` or `staging` environment overrides the repository variable. | All three deploy and promote workflows |
+| `GCP_REGION` (optional, default `us-central1`) | Same place | All three deploy and promote workflows |
+| `GCP_SA_KEY` | Secret on the `production` environment | Production candidate and promotion |
+| `GCP_STAGING_SA_KEY` | Secret on the `staging` environment | Staging candidate |
+| `GCLOUD_PROJECT` (required), `GCLOUD_REGION`, `CLOUD_RUN_SERVICE` | Shell environment | `outreach-tracker/deploy.sh` |
+| `GCLOUD_PROJECT`, `PROD_NEXTAUTH_URL` (both required), `GCLOUD_REGION` | Shell environment | `outreach-tracker/scripts/sync-cloud-env.js` |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` and other app settings | `outreach-tracker/.env.local`, then synced to Cloud Run | The running app |
+| `NEXTAUTH_URL` and the OAuth redirect URI `<service URL>/api/auth/callback/google` | Cloud Run service and Google Cloud Console → Credentials | Google sign-in |
+
+The service names `outreach-tracker` and `outreach-tracker-staging` are fixed in the workflows.
+
+### Create the service once
+
+`--no-traffic` cannot create a new Cloud Run service, so the first candidate deployment fails until the service exists. Create it once with Google's sample image, then let the workflows deploy to it:
+
+```bash
+gcloud run deploy outreach-tracker \
+  --image us-docker.pkg.dev/cloudrun/container/hello \
+  --project YOUR_PROJECT_ID \
+  --region us-central1
+```
+
+Decide at this step whether the service allows unauthenticated access. The app's users need it to be reachable in a browser. Add the app's environment variables and secrets to the service before promoting a real revision.
+
 ## 1. Protect the GitHub `production` environment
 
 Both production workflows reference a GitHub environment named `production`. Configure it before using either workflow:
@@ -40,7 +70,7 @@ An optional staging tag provides a directly reachable smoke-test URL even though
 
 ```bash
 gcloud run services update-traffic outreach-tracker-staging \
-  --project company-tracker-485803 \
+  --project YOUR_PROJECT_ID \
   --region us-central1 \
   --remove-tags TEMPORARY_TAG
 ```
@@ -71,7 +101,7 @@ The workflow uses `gcloud run deploy --no-traffic`. A tag provides a direct test
 
 ```bash
 gcloud run services update-traffic outreach-tracker \
-  --project company-tracker-485803 \
+  --project YOUR_PROJECT_ID \
   --region us-central1 \
   --remove-tags sheets-freeze-bootstrap
 ```
