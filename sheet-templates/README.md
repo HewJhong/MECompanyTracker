@@ -9,6 +9,8 @@ The app needs two Google Sheets. These files hold header rows only.
 
 ## Setup
 
+These steps start from the blank templates. To reuse spreadsheets that already hold data, see [Taking Over Existing Spreadsheets](#taking-over-existing-spreadsheets).
+
 1. Upload each file to Google Drive, open it, and choose **File**, then **Save as Google Sheets**.
 2. In the company database, **rename the tab `AUTOMATION ONLY` to `[AUTOMATION ONLY] Compiled Company List`**. Excel files cannot hold square brackets in a tab name, or a name this long. The app cannot read the database until you do this.
 3. Share both Google Sheets with the service account email (`GOOGLE_SERVICE_ACCOUNT_EMAIL`) as an **Editor**.
@@ -16,6 +18,27 @@ The app needs two Google Sheets. These files hold header rows only.
 5. Add the first admin (below).
 
 Keep every column in its place. The app reads and writes most columns by position. Keep `Outreach_Tracker` as the **first tab**, because the app treats the first tab as the tracker.
+
+## Taking Over Existing Spreadsheets
+
+If you are handed spreadsheets that already hold the company list, use them instead of the blank templates. They contain personal contact details, so keep sharing limited to people who need it.
+
+1. The current owner shares both spreadsheets with the new owner through Google Drive, and transfers ownership where their account allows it.
+2. Share both with the new deployment's service account (`GOOGLE_SERVICE_ACCOUNT_EMAIL`) as an **Editor**.
+3. Set `SPREADSHEET_ID_1` to the company database and `SPREADSHEET_ID_2` to the outreach tracker, using the ID in each URL.
+4. Compare the tab names and header rows with this guide. Do not move or insert columns. The tracker must still be the first tab of its spreadsheet.
+5. Replace the rows in `Committee_Members` with the new committee, with at least one `superadmin` (see [First Admin](#first-admin)).
+6. Check the other places that hold old committee names or emails:
+
+| Tab | Columns | What to Do |
+|---|---|---|
+| `Outreach_Tracker` or the first tab | H (Assigned PIC) | Reassign to new members, or set `Unassigned` |
+| `Email_Schedule` | C (PIC), H (Created By) | Clear or reassign entries not yet completed |
+| `Thread_History` | C (User), D (Remark) | History. Keep it unless the owners want it removed |
+| `Logs_DoNotEdit` | B (User), D (Details), E (Data) | Audit log. Keep it unless the owners want it removed |
+
+7. Remarks columns in both spreadsheets may also mention people by name. Check any extra tabs that this guide does not list.
+8. Once the new deployment works, remove the previous committee's and the old service account's access to both spreadsheets.
 
 ## First Admin
 
