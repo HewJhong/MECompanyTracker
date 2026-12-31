@@ -63,10 +63,10 @@ Implement Google OAuth authentication to enable personalized committee workspace
 2. Application type: "Web application"
 3. Name: "ME Company Tracker - Production"
 4. Authorized JavaScript origins:
-   - `https://outreach-tracker-8073712255.us-central1.run.app`
+   - `https://outreach-tracker-PROJECT_NUMBER.us-central1.run.app`
    - `http://localhost:3000` (for local development)
 5. Authorized redirect URIs:
-   - `https://outreach-tracker-8073712255.us-central1.run.app/api/auth/callback/google`
+   - `https://outreach-tracker-PROJECT_NUMBER.us-central1.run.app/api/auth/callback/google`
    - `http://localhost:3000/api/auth/callback/google`
 6. Save and copy Client ID and Client Secret
 
@@ -155,7 +155,7 @@ NEXTAUTH_URL=http://localhost:3000
 GOOGLE_OAUTH_CLIENT_ID=your-client-id.apps.googleusercontent.com
 GOOGLE_OAUTH_CLIENT_SECRET=your-client-secret
 NEXTAUTH_SECRET=your-generated-secret
-NEXTAUTH_URL=https://outreach-tracker-8073712255.us-central1.run.app
+NEXTAUTH_URL=https://outreach-tracker-PROJECT_NUMBER.us-central1.run.app
 ```
 
 ---
@@ -320,16 +320,16 @@ echo "your-client-secret" | gcloud secrets create google-oauth-client-secret --d
 echo "your-nextauth-secret" | gcloud secrets create nextauth-secret --data-file=- --replication-policy="automatic"
 
 # Grant access to Cloud Run
-gcloud secrets add-iam-policy-binding google-oauth-client-id --member="serviceAccount:8073712255-compute@developer.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
-gcloud secrets add-iam-policy-binding google-oauth-client-secret --member="serviceAccount:8073712255-compute@developer.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
-gcloud secrets add-iam-policy-binding nextauth-secret --member="serviceAccount:8073712255-compute@developer.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
+gcloud secrets add-iam-policy-binding google-oauth-client-id --member="serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
+gcloud secrets add-iam-policy-binding google-oauth-client-secret --member="serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
+gcloud secrets add-iam-policy-binding nextauth-secret --member="serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
 ```
 
 #### 6.2 Update Cloud Run Service
 ```bash
 gcloud run services update outreach-tracker \
   --region us-central1 \
-  --set-env-vars "NEXTAUTH_URL=https://outreach-tracker-8073712255.us-central1.run.app" \
+  --set-env-vars "NEXTAUTH_URL=https://outreach-tracker-PROJECT_NUMBER.us-central1.run.app" \
   --update-secrets "GOOGLE_OAUTH_CLIENT_ID=google-oauth-client-id:latest" \
   --update-secrets "GOOGLE_OAUTH_CLIENT_SECRET=google-oauth-client-secret:latest" \
   --update-secrets "NEXTAUTH_SECRET=nextauth-secret:latest"
@@ -394,7 +394,7 @@ Fetch this mapping dynamically in the `/api/me` endpoint.
 - Environment variables configured in Cloud Run
 
 **Steps**:
-1. Visit `https://outreach-tracker-8073712255.us-central1.run.app`
+1. Visit `https://outreach-tracker-PROJECT_NUMBER.us-central1.run.app`
 2. Click "Sign in with Google"
 3. Complete OAuth flow
 4. Verify redirect to production URL

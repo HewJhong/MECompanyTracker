@@ -33,15 +33,16 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ### Quick Update (Cloud Run)
 
-To deploy the latest changes to Google Cloud Run, run the following command from the project root:
+To deploy the latest changes to Google Cloud Run, run the following command from the repository root:
 
 ```bash
-gcloud run deploy outreach-tracker \
-  --source . \
-  --project company-tracker-485803 \
-  --region us-central1 \
-  --allow-unauthenticated
+GCLOUD_PROJECT=YOUR_PROJECT_ID \
+REVISION_SUFFIX=reviewed-candidate \
+MAINTENANCE_MODE=0 \
+./outreach-tracker/deploy.sh
 ```
+
+This creates a revision with no traffic. Promote it separately. See `docs/deployment/GITHUB_ACTIONS_SETUP.md` for setup.
 
 ### Deployment Guides
 

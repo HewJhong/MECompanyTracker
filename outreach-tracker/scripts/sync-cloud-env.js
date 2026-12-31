@@ -7,7 +7,8 @@
  * Plain env vars for: GOOGLE_SERVICE_ACCOUNT_EMAIL, SPREADSHEET_ID_1, SPREADSHEET_ID_2,
  *   GOOGLE_OAUTH_CLIENT_ID, NEXTAUTH_URL
  *
- * Usage: node scripts/sync-cloud-env.js [--dry-run]
+ * Usage: GCLOUD_PROJECT=YOUR_PROJECT_ID PROD_NEXTAUTH_URL=https://YOUR-SERVICE-URL \
+ *          node scripts/sync-cloud-env.js [--dry-run]
  */
 
 const fs = require('fs');
@@ -17,7 +18,7 @@ const { execSync } = require('child_process');
 const OUTREACH_DIR = path.join(__dirname, '..');
 const ENV_LOCAL = path.join(OUTREACH_DIR, '.env.local');
 
-const PROJECT = process.env.GCLOUD_PROJECT || 'company-tracker-485803';
+const PROJECT = process.env.GCLOUD_PROJECT;
 const REGION = process.env.GCLOUD_REGION || 'us-central1';
 const SERVICE = 'outreach-tracker';
 
@@ -64,6 +65,11 @@ function generateNextAuthSecret() {
 
 function main() {
   const dryRun = process.argv.includes('--dry-run');
+  const prodUrl = process.env.PROD_NEXTAUTH_URL;
+  if (!PROJECT || !prodUrl || !prodUrl.startsWith('https://')) {
+    console.error('Set GCLOUD_PROJECT and PROD_NEXTAUTH_URL (the https URL of your Cloud Run service).');
+    process.exit(1);
+  }
   if (!fs.existsSync(ENV_LOCAL)) {
     console.error('Missing .env.local at', ENV_LOCAL);
     process.exit(1);
@@ -75,7 +81,7 @@ function main() {
     vars.NEXTAUTH_SECRET = generateNextAuthSecret();
   }
   // Force prod NEXTAUTH_URL
-  vars.NEXTAUTH_URL = 'https://outreach-tracker-8073712255.us-central1.run.app';
+  vars.NEXTAUTH_URL = prodUrl;
   // Clean spreadsheet IDs (strip any trailing comment)
   if (vars.SPREADSHEET_ID_1) vars.SPREADSHEET_ID_1 = vars.SPREADSHEET_ID_1.trim();
   if (vars.SPREADSHEET_ID_2) vars.SPREADSHEET_ID_2 = vars.SPREADSHEET_ID_2.trim();
