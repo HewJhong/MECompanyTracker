@@ -7,7 +7,7 @@ import {
     computeTimeSlotsWithExisting,
     EmailScheduleEntry,
 } from '../../../lib/email-schedule';
-import { formatActorLabel, requireEffectiveAdmin } from '../../../lib/authz';
+import { formatActorLabel, requireCommitteeMember, requireEffectiveAdmin } from '../../../lib/authz';
 import { withSheetsRetry } from '../../../lib/sheets-retry';
 
 async function appendThreadHistory(rows: string[][], retryLabel: string): Promise<void> {
@@ -83,6 +83,8 @@ async function appendThreadHistoryWithFallback(rows: string[][], actorName: stri
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     try {
         if (req.method === 'GET') {
+            if (!(await requireCommitteeMember(req, res))) return;
+
             const { date, pic } = req.query;
             let entries = await getEmailSchedule(typeof date === 'string' ? date : undefined);
 

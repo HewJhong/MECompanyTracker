@@ -1,7 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '../../lib/auth';
-import { getCommitteeMembers } from '../../lib/committee-members';
+import { requireCommitteeMember } from '../../lib/authz';
 
 export default async function handler(
     req: NextApiRequest,
@@ -12,12 +10,9 @@ export default async function handler(
     }
 
     try {
-        const session = await getServerSession(req, res, authOptions);
-        if (!session?.user?.email) {
-            return res.status(401).json({ error: 'Unauthorized' });
-        }
-        const members = await getCommitteeMembers();
-        return res.status(200).json({ members });
+        const ctx = await requireCommitteeMember(req, res);
+        if (!ctx) return;
+        return res.status(200).json({ members: ctx.members });
     } catch (error) {
         console.error('Error fetching committee members:', error);
         return res.status(500).json({ error: 'Failed to fetch members' });

@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getGoogleSheetsClient } from '../../../lib/google-sheets';
 import { getCompanyDatabaseSheet } from '../../../lib/spreadsheet-utils';
+import { requireEffectiveAdmin } from '../../../lib/authz';
 
 export default async function handler(
     req: NextApiRequest,
@@ -11,6 +12,9 @@ export default async function handler(
     }
 
     try {
+        const ctx = await requireEffectiveAdmin(req, res);
+        if (!ctx) return;
+
         const sheets = await getGoogleSheetsClient();
         const trackerSpreadsheetId = process.env.SPREADSHEET_ID_2;
 

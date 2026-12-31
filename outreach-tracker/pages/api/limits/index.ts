@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getGoogleSheetsClient } from '../../../lib/google-sheets';
 import { priorityOptions } from '../../../lib/priority-mapping';
+import { requireCommitteeMember, requireEffectiveAdmin } from '../../../lib/authz';
 
 const SPREADSHEET_ID = process.env.SPREADSHEET_ID_2;
 const SHEET_NAME = 'Limits';
@@ -14,6 +15,11 @@ export default async function handler(
     }
 
     try {
+        const ctx = req.method === 'POST'
+            ? await requireEffectiveAdmin(req, res)
+            : await requireCommitteeMember(req, res);
+        if (!ctx) return;
+
         const sheets = await getGoogleSheetsClient();
 
         // Ensure the Limits sheet exists, if not create it

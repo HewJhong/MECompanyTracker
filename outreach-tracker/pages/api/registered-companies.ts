@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { loadSheetData } from '../../lib/sheet-data';
+import { requireCommitteeMember } from '../../lib/authz';
 
 export default async function handler(
     req: NextApiRequest,
@@ -8,6 +9,9 @@ export default async function handler(
     if (req.method !== 'GET') {
         return res.status(405).json({ message: 'Method not allowed' });
     }
+
+    const ctx = await requireCommitteeMember(req, res);
+    if (!ctx) return;
 
     const refresh = req.query.refresh === 'true';
     console.log('>>> [API REGISTERED COMPANIES] Request started');
