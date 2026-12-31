@@ -94,7 +94,7 @@ sheet-templates/                # Blank spreadsheets and column descriptions
 ### Known Issues
 
 - `invalidate()` in `contexts/SheetDataContext.tsx` only resets the time held in memory, so a reload within 25 seconds of an edit can show old data from browser storage. Found by reading the code, not reproduced.
-- Column faults are listed under "Known Code Issues" in [sheet-templates/README.md](sheet-templates/README.md#known-code-issues).
+- Rows written before the column faults were fixed may still be damaged. See "Known Code Issues" in [sheet-templates/README.md](sheet-templates/README.md#known-code-issues).
 
 ## Environment Setup
 

@@ -200,11 +200,19 @@ Sponsor slots per tier. The app writes it when limits are saved.
 
 ## Known Code Issues
 
-These are faults in the app code. The template columns follow the layout that the main read and update paths use.
+The column faults listed here earlier are fixed in the code, checked with a fake in-memory Sheets client and not yet against real spreadsheets. Rows written before the fix may still be damaged.
 
-1. `lib/companies.ts` (Add Company) builds the new tracker row one column short, so remarks land in N (Days Attending) and the timestamp in O (Remarks).
-2. `pages/api/companies/insert.ts` still writes an older 11-column tracker row.
-3. `pages/api/duplicates/merge.ts` writes merged remarks to column N instead of O.
-4. `lib/daily-stats.ts` reads tracker column P as a deleted flag, but archiving marks only the database, so archived companies are still counted.
-5. `pages/api/bulk-update-status.ts` reads only A to N, so it does not update Last Update in P.
-6. `pages/api/reorder-rows.ts` sorts only columns A to N of the database, so O to T (including Archived and Created At) stay on their old rows. Avoid **Reorder Rows** until this is fixed.
+### Finding Damaged Rows
+
+Get the spreadsheet owner's permission first. Make a copy of each spreadsheet and check the copy, or only read the originals. Version history (**File**, then **Version history**) shows what a row held before.
+
+| Earlier Fault | How to Spot It |
+|---|---|
+| **Add Company** shifted the tracker row | N holds text that is not a number of days, or O holds only an ISO timestamp. P is blank until the next edit |
+| Insert company wrote an 11-column row | E reads `Unassigned`, F reads `0` and I holds an ISO timestamp, with C to H otherwise blank apart from later edits |
+| Duplicate merge wrote remarks to N | For companies with `DUPLICATE_MERGE` in `Logs_DoNotEdit`, compare N and O with the earlier version. N may hold a remark, a day count copied from the other company, or nothing |
+| Bulk status update skipped Last Update | `BULK_UPDATE_STATUS` in `Logs_DoNotEdit` is newer than P for a listed company |
+| **Reorder Rows** moved only A to N | `REORDER_ROWS` in `Logs_DoNotEdit`. Compare with the version before that time, matching rows by Company ID and contact. Check O to T, and whether I and J lost leading zeros or formulas became fixed values |
+| Deleting a last contact cleared Archived | `CONTACT_DELETED` in `Logs_DoNotEdit` for a company that was archived at the time, and database column P now blank without a `RESTORE_COMPANY` entry |
+
+`Daily_Stats` rows written before the fix count archived companies. They are totals, so they cannot be corrected row by row.

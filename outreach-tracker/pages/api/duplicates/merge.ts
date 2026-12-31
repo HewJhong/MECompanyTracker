@@ -3,6 +3,7 @@ import { getGoogleSheetsClient } from '../../../lib/google-sheets';
 import { getCompanyDatabaseSheet } from '../../../lib/spreadsheet-utils';
 import { cache } from '../../../lib/cache';
 import { formatActorLabel, requireEffectiveAdmin } from '../../../lib/authz';
+import { TRACKER_COLUMN, trackerColumnIndex } from '../../../lib/tracker-sheet-columns';
 
 export default async function handler(
     req: NextApiRequest,
@@ -264,8 +265,8 @@ export default async function handler(
                         sheetId: trackerSheetId,
                         startRowIndex: keepRowIndex,
                         endRowIndex: keepRowIndex + 1,
-                        startColumnIndex: 13, // N: Remarks
-                        endColumnIndex: 14
+                        startColumnIndex: trackerColumnIndex(TRACKER_COLUMN.remarks),
+                        endColumnIndex: trackerColumnIndex(TRACKER_COLUMN.remarks) + 1
                     },
                     rows: [{ values: [{ userEnteredValue: { stringValue: remarks } }] }],
                     fields: 'userEnteredValue'

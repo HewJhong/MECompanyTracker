@@ -59,9 +59,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         const headers = rows[0].map((h: string) => String(h || '').toLowerCase().trim());
         const targetHeader = field === 'contactStatus' ? 'contact status' : 'relationship status';
         const statusColumnIndex = headers.findIndex((h: string) => h === targetHeader);
-        const lastUpdatedColumnIndex = headers.findIndex((h: string) =>
-            h === 'last updated' || h === 'last update' || h === 'updated'
-        );
         const daysAttendingHeaderIndex = headers.findIndex((h: string) => h === 'days attending');
         if (daysAttendingHeaderIndex !== -1 && daysAttendingHeaderIndex !== 13) {
             return res.status(500).json({
@@ -98,12 +95,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                     range: `${safeSheetName}!${String.fromCharCode(65 + statusColumnIndex)}${rowNum}`,
                     values: [[value]],
                 });
-                if (lastUpdatedColumnIndex !== -1) {
-                    updates.push({
-                        range: `${safeSheetName}!${String.fromCharCode(65 + lastUpdatedColumnIndex)}${rowNum}`,
-                        values: [[timestamp]],
-                    });
-                }
+                updates.push({
+                    range: `${safeSheetName}!${TRACKER_COLUMN.lastUpdate}${rowNum}`,
+                    values: [[timestamp]],
+                });
                 if (clearDaysWhenNotRegistered) {
                     updates.push({
                         range: `${safeSheetName}!${TRACKER_COLUMN.daysAttending}${rowNum}`,
