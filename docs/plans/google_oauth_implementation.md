@@ -317,7 +317,7 @@ export default function CommitteePage() {
 # Create secrets for OAuth credentials
 echo "your-client-id" | gcloud secrets create google-oauth-client-id --data-file=- --replication-policy="automatic"
 echo "your-client-secret" | gcloud secrets create google-oauth-client-secret --data-file=- --replication-policy="automatic"
-echo "$(openssl rand -base64 32)" | gcloud secrets create nextauth-secret --data-file=- --replication-policy="automatic"
+echo "your-nextauth-secret" | gcloud secrets create nextauth-secret --data-file=- --replication-policy="automatic"
 
 # Grant access to Cloud Run
 gcloud secrets add-iam-policy-binding google-oauth-client-id --member="serviceAccount:8073712255-compute@developer.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
