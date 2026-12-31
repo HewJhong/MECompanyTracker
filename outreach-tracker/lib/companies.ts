@@ -4,7 +4,7 @@ import { cache } from './cache';
 import { disciplineToDatabase } from './discipline-mapping';
 import { syncDailyStats } from './daily-stats';
 import { withSheetsRetry } from './sheets-retry';
-import { TRACKER_FIELD_TO_COLUMN, TRACKER_ROW_INDEX } from './tracker-sheet-columns';
+import { buildTrackerRow, TRACKER_FIELD_TO_COLUMN, TRACKER_ROW_INDEX } from './tracker-sheet-columns';
 import { extractPlainRejectionReason } from './rejection-reason';
 import { loadSheetData, type SheetCompany } from './sheet-data';
 
@@ -79,15 +79,16 @@ export async function createCompany(
         timestamp,
     ];
 
-    const trackerRow = [
-        newCompanyId,
-        companyName.trim(),
-        'To Contact', '', '', '0', '',
-        assignedTo || 'Unassigned',
-        '', '', '0', '', '',
-        remarks?.trim() || '',
-        timestamp,
-    ];
+    const trackerRow = buildTrackerRow({
+        companyId: newCompanyId,
+        companyName: companyName.trim(),
+        contactStatus: 'To Contact',
+        urgencyScore: '0',
+        assignedPic: assignedTo || 'Unassigned',
+        followUpsCompleted: '0',
+        remarks: remarks?.trim() || '',
+        lastUpdate: timestamp,
+    });
 
     await sheets.spreadsheets.values.append({
         spreadsheetId: databaseSpreadsheetId,
@@ -98,7 +99,7 @@ export async function createCompany(
 
     await sheets.spreadsheets.values.append({
         spreadsheetId: trackerSpreadsheetId,
-        range: `${trackerSheetName}!A:K`,
+        range: `${trackerSheetName}!A:P`,
         valueInputOption: 'RAW',
         requestBody: { values: [trackerRow] },
     });

@@ -41,8 +41,7 @@ jobs:
         run: npm ci
 
       # The repository currently has a pre-existing lint backlog. Keep the
-      # signal visible without blocking the initial deployment-safety change;
-      # Task 3 makes lint required after establishing a clean baseline.
+      # signal visible without blocking until the backlog is cleared.
       - name: Lint baseline (non-blocking)
         continue-on-error: true
         run: npm run lint

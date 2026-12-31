@@ -1,8 +1,17 @@
 import AuthButton from './AuthButton';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { SparklesIcon, ChartBarIcon, UsersIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 
+const SIGN_IN_ERRORS: Record<string, string> = {
+    NotCommitteeMember: "Your account isn't on the committee list. Ask a committee admin to add your email, or sign in with another account.",
+    MembershipUnavailable: "We couldn't check the committee list, so you weren't signed in. Please try again shortly.",
+};
+
 export default function LandingPage() {
+    const { query } = useRouter();
+    const signInError = typeof query.error === 'string' ? SIGN_IN_ERRORS[query.error] : undefined;
+
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
             {/* Header */}
@@ -25,6 +34,11 @@ export default function LandingPage() {
 
             {/* Hero Section */}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+                {signInError && (
+                    <div role="alert" className="max-w-2xl mx-auto mb-10 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-700">
+                        {signInError}
+                    </div>
+                )}
                 <div className="text-center mb-16">
                     <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
                         <SparklesIcon className="w-4 h-4" />
@@ -99,7 +113,7 @@ export default function LandingPage() {
             <footer className="bg-white border-t border-slate-200 mt-24">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <p className="text-center text-slate-600 text-sm">
-                        © 2026 Outreach Tracker. Built for ME Company Committee, Monash University.
+                        © {new Date().getFullYear()} Outreach Tracker. Built for ME Company Committee, Monash University.
                     </p>
                 </div>
             </footer>

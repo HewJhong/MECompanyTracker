@@ -111,6 +111,25 @@ export async function requireAuthzContext(req: NextApiRequest, res: NextApiRespo
     return ctx;
 }
 
+/**
+ * For reads. A session can outlive a removal from the committee, so a session alone
+ * is not enough: the caller must still be listed in Committee_Members.
+ */
+export async function requireCommitteeMember(req: NextApiRequest, res: NextApiResponse) {
+    const ctx = await requireAuthzContext(req, res);
+    if (!ctx) return null;
+    // getCommitteeMembers() returns [] when the sheet read fails.
+    if (ctx.members.length === 0) {
+        res.status(503).json({ error: 'Could not verify committee membership. Try again shortly.' });
+        return null;
+    }
+    if (!ctx.effectiveMember) {
+        res.status(403).json({ error: 'Committee membership required' });
+        return null;
+    }
+    return ctx;
+}
+
 export async function requireEffectiveAdmin(req: NextApiRequest, res: NextApiResponse) {
     const ctx = await requireAuthzContext(req, res);
     if (!ctx) return null;

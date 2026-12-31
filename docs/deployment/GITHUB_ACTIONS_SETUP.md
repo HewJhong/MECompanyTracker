@@ -11,6 +11,36 @@ The repository has four separate CI and release workflows:
 
 Pushing or merging application code does not deploy it and cannot promote a revision.
 
+## Values the new owner sets
+
+The previous deployment no longer exists. Set up your own Google Cloud project, then set each value once.
+
+| Value | Where to set it | Used by |
+|---|---|---|
+| `GCP_PROJECT_ID` (required) | GitHub **Settings → Secrets and variables → Actions → Variables**. A variable on the `production` or `staging` environment overrides the repository variable. | All three deploy and promote workflows |
+| `GCP_REGION` (optional, default `us-central1`) | Same place | All three deploy and promote workflows |
+| `GCP_SA_KEY` | Secret on the `production` environment | Production candidate and promotion |
+| `GCP_STAGING_SA_KEY` | Secret on the `staging` environment | Staging candidate |
+| `GCLOUD_PROJECT` (required), `GCLOUD_REGION`, `CLOUD_RUN_SERVICE` | Shell environment | `outreach-tracker/deploy.sh` |
+| `GCLOUD_PROJECT`, `PROD_NEXTAUTH_URL` (both required), `GCLOUD_REGION` | Shell environment | `outreach-tracker/scripts/sync-cloud-env.js` |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` and other app settings | `outreach-tracker/.env.local`, then synced to Cloud Run | The running app |
+| `NEXTAUTH_URL` and the OAuth redirect URI `<service URL>/api/auth/callback/google` | Cloud Run service and Google Cloud Console → Credentials | Google sign-in |
+
+The service names `outreach-tracker` and `outreach-tracker-staging` are fixed in the workflows.
+
+### Create the service once
+
+`--no-traffic` cannot create a new Cloud Run service, so the first candidate deployment fails until the service exists. Create it once with Google's sample image, then let the workflows deploy to it:
+
+```bash
+gcloud run deploy outreach-tracker \
+  --image us-docker.pkg.dev/cloudrun/container/hello \
+  --project YOUR_PROJECT_ID \
+  --region us-central1
+```
+
+Decide at this step whether the service allows unauthenticated access. The app's users need it to be reachable in a browser. Add the app's environment variables and secrets to the service before promoting a real revision.
+
 ## 1. Protect the GitHub `production` environment
 
 Both production workflows reference a GitHub environment named `production`. Configure it before using either workflow:
@@ -24,7 +54,7 @@ Both production workflows reference a GitHub environment named `production`. Con
 
 An `environment: production` entry in YAML does not create an approval requirement by itself; the protection rule must be configured in GitHub. See [GitHub deployment environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
 
-If the repository plan does not support required reviewers for its visibility, keep both workflows manual and treat the missing two-person gate as an unresolved production control. Do not claim the migration's approval gate is complete until an equivalent protection rule is available.
+If the repository plan does not support required reviewers for its visibility, keep both workflows manual and treat the missing two-person gate as an unresolved production control. Do not treat releases as approval-gated until an equivalent protection rule is available.
 
 ## 2. Configure Google Cloud authentication
 
@@ -34,18 +64,18 @@ The deploy identity needs only the permissions required to build from source and
 
 Workload Identity Federation should replace the long-lived JSON key in a later credential-hardening change. Until then, rotate the key according to the release policy and never place it in repository files or workflow inputs.
 
-The staging workflow reads `GCP_STAGING_SA_KEY` from a separate GitHub environment named `staging` and targets only `outreach-tracker-staging`. Task 2 must create that environment, staging-only service account, service, secrets, OAuth callback, and non-production source Sheets before anyone runs the workflow. After every Task 2 isolation check passes, set the staging environment variable `STAGING_BOUNDARIES_VERIFIED` to the exact value `true`; the workflow refuses to deploy without it. The workflow also verifies that the staging service already exists and always deploys with `--no-traffic`; it does not provision infrastructure or promote a revision.
+The staging workflow reads `GCP_STAGING_SA_KEY` from a separate GitHub environment named `staging` and targets only `outreach-tracker-staging`. Before anyone runs the workflow, create that environment, a staging-only service account, service, secrets, OAuth callback, and non-production spreadsheets. After you have checked that staging cannot reach production data or credentials, set the staging environment variable `STAGING_BOUNDARIES_VERIFIED` to the exact value `true`; the workflow refuses to deploy without it. The workflow also verifies that the staging service already exists and always deploys with `--no-traffic`; it does not provision infrastructure or promote a revision.
 
 An optional staging tag provides a directly reachable smoke-test URL even though the revision receives zero percentage-based service traffic. Remove the tag as soon as testing finishes:
 
 ```bash
 gcloud run services update-traffic outreach-tracker-staging \
-  --project company-tracker-485803 \
+  --project YOUR_PROJECT_ID \
   --region us-central1 \
   --remove-tags TEMPORARY_TAG
 ```
 
-## 3. Run bootstrap CI
+## 3. Run CI
 
 Open a pull request and confirm `Outreach Tracker CI` installs dependencies and builds successfully:
 
@@ -55,15 +85,15 @@ npm run lint
 npm run build
 ```
 
-The repository currently has a pre-existing lint backlog, so the bootstrap workflow runs lint as a visible non-blocking check. Do not interpret that warning as a clean lint baseline. Task 3 of the Supabase migration plan will establish the clean baseline, make lint required, and add typecheck and test suites.
+The repository currently has a pre-existing lint backlog, so the workflow runs lint as a visible non-blocking check. Do not interpret that warning as a clean lint baseline. There are no automated tests.
 
 ## 4. Deploy a zero-traffic candidate
 
 From **Actions → Deploy Outreach Tracker Candidate → Run workflow**:
 
 1. Choose the exact reviewed branch or commit.
-2. Enter a stable revision suffix, such as `sheets-freeze-bootstrap`.
-3. Leave `maintenance_mode` enabled for a freeze candidate.
+2. Enter a stable revision suffix, such as `reviewed-candidate`.
+3. Leave `maintenance_mode` enabled for a frozen (maintenance) candidate, or disable it for a revision that will serve users.
 4. Supply a temporary revision tag only when an operator needs a smoke-test URL.
 5. Approve the protected `production` environment request.
 
@@ -71,9 +101,9 @@ The workflow uses `gcloud run deploy --no-traffic`. A tag provides a direct test
 
 ```bash
 gcloud run services update-traffic outreach-tracker \
-  --project company-tracker-485803 \
+  --project YOUR_PROJECT_ID \
   --region us-central1 \
-  --remove-tags sheets-freeze-bootstrap
+  --remove-tags TEMPORARY_TAG
 ```
 
 Before promotion, verify the candidate's revision name, image digest, environment configuration, maintenance behavior, and current traffic table.
@@ -91,20 +121,55 @@ Promotion is a separate manual workflow:
 
 Before changing traffic, the workflow reads the immutable revision configuration and requires `MAINTENANCE_MODE` to be explicitly set to `0` or `1` and to match the operator's expected state. A missing value or mismatch stops promotion.
 
-Never promote a revision suffix, `latest`, or an unverified image. During the Sheets-to-Postgres cutover, do not use percentage traffic splitting between revisions backed by different data stores.
+Never promote a revision suffix, `latest`, or an unverified image. Do not use `--to-latest` for a production release.
 
-## 6. Bootstrap freeze verification
+## 6. Verify a maintenance candidate
 
-For the temporary `sheets-freeze-bootstrap` candidate, enable maintenance mode and verify the temporary tag returns `503` for at least:
+For a candidate with maintenance mode enabled, check that its temporary tag URL returns `503` with `Cache-Control: no-store` and `Retry-After: 600` for every non-auth API request:
 
-- `GET /api/data`
-- `GET /api/limits`
-- schedule GET routes
-- representative POST/PATCH/DELETE mutations
+```bash
+curl -i https://TAGGED-REVISION-URL/api/data
+curl -i https://TAGGED-REVISION-URL/api/limits
+curl -i https://TAGGED-REVISION-URL/api/email-schedule
+curl -i -X POST https://TAGGED-REVISION-URL/api/clear-cache
+```
 
-`/api/auth/*`, the maintenance page, and static assets remain available. No internal migration endpoint is allowlisted until its dedicated token protection exists.
+`/api/auth/*`, the maintenance page, and static assets remain available. Remove the temporary tag after recording the results.
 
-After recording the results, remove the temporary tag. Do not promote the bootstrap freeze revision during this verification.
+Do not toggle `MAINTENANCE_MODE` on the live service. Changing a Cloud Run environment variable creates a new revision and can move traffic unexpectedly. Deploy a separate revision at zero traffic, then promote it by its exact name.
+
+## 7. Deploy from your own machine
+
+The workflows are preferred. An authorised operator can create the same zero-traffic candidate from the repository root:
+
+```bash
+GCLOUD_PROJECT=YOUR_PROJECT_ID \
+REVISION_SUFFIX=reviewed-candidate \
+MAINTENANCE_MODE=0 \
+./outreach-tracker/deploy.sh
+```
+
+The script builds locally, deploys with `--no-traffic`, and prints the service traffic table. It requires `REVISION_SUFFIX`, and `MAINTENANCE_MODE` defaults to `1`. Add `REVISION_TAG=TEMPORARY_TAG` for a smoke-test URL, and override `GCLOUD_REGION` or `CLOUD_RUN_SERVICE` to target another environment.
+
+To promote by hand, route traffic only by exact revision name, then check the traffic table:
+
+```bash
+gcloud run services update-traffic outreach-tracker \
+  --project YOUR_PROJECT_ID \
+  --region us-central1 \
+  --to-revisions outreach-tracker-EXACT-REVISION=100
+
+gcloud run services describe outreach-tracker \
+  --project YOUR_PROJECT_ID \
+  --region us-central1 \
+  --format='table(status.traffic.revisionName,status.traffic.percent,status.traffic.tag,status.traffic.url)'
+```
+
+Change environment variables and secrets with `--update-env-vars` and `--update-secrets`. The `--set-*` forms replace the whole set.
+
+## Minimum instances
+
+The deploy script and workflows do not pass `--min-instances`. If new revisions scale to zero or requests fail with `429`, check the minimum and maximum instances on the revision serving traffic (Cloud Run → service → Revisions), and the region's Cloud Run quotas.
 
 ## Troubleshooting
 

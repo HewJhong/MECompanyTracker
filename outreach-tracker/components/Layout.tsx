@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Head from 'next/head';
 import {
     HomeIcon,
@@ -31,9 +31,13 @@ function pathFromRouteUrl(url: string): string {
     return url.split('?')[0].split('#')[0];
 }
 
+const subscribeToNothing = () => () => { };
+
 export default function Layout({ children, title = 'Outreach Tracker' }: LayoutProps) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const router = useRouter();
+    // Left empty in the prerendered HTML, which may have been built in an earlier year.
+    const year = useSyncExternalStore(subscribeToNothing, () => new Date().getFullYear(), () => null);
     // Highlight the clicked tab immediately on routeChangeStart — don't wait for
     // the destination page bundle to finish loading (router.pathname lags until then).
     const [activePath, setActivePath] = useState(() => router.pathname);
@@ -335,7 +339,7 @@ export default function Layout({ children, title = 'Outreach Tracker' }: LayoutP
                 {/* Footer */}
                 <footer className="bg-white border-t border-slate-200 px-4 sm:px-6 lg:px-8 py-4">
                     <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-                        <p>© 2026 Outreach Tracker. Built for ME Company Committee.</p>
+                        <p>© {year} Outreach Tracker. Built for ME Company Committee.</p>
                         <div className="flex items-center gap-4">
                             <a href="#" className="hover:text-slate-700 transition-colors">Help</a>
                             <span>•</span>

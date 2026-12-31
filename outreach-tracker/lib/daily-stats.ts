@@ -1,4 +1,5 @@
 import { sheets_v4 } from 'googleapis';
+import { getCompanyDatabaseSheet } from './spreadsheet-utils';
 
 /** Coalesce concurrent syncs and throttle full-sheet reads (each sync hits Sheets many times). */
 let dailyStatsSyncInFlight: Promise<void> | null = null;
@@ -30,6 +31,24 @@ export async function syncDailyStats(sheets: sheets_v4.Sheets, spreadsheetId: st
     return dailyStatsSyncInFlight;
 }
 
+/** IDs marked Archived (column P) on any of their rows in the company database. */
+async function getArchivedCompanyIds(sheets: sheets_v4.Sheets): Promise<Set<string>> {
+    const spreadsheetId = process.env.SPREADSHEET_ID_1;
+    if (!spreadsheetId) throw new Error('SPREADSHEET_ID_1 is not configured');
+
+    const meta = await sheets.spreadsheets.get({ spreadsheetId });
+    const { title } = getCompanyDatabaseSheet(meta.data.sheets);
+    const response = await sheets.spreadsheets.values.get({ spreadsheetId, range: `${title}!A2:P` });
+
+    const ids = new Set<string>();
+    (response.data.values || []).forEach((row) => {
+        if ((row[15] || '').toString().trim().toUpperCase() === 'Y') {
+            ids.add((row[0] || '').toString().trim());
+        }
+    });
+    return ids;
+}
+
 async function runSyncDailyStats(sheets: sheets_v4.Sheets, spreadsheetId: string) {
     // 1. Get the name of the main Outreach Tracker sheet (usually the first one)
     const trackerMeta = await sheets.spreadsheets.get({ spreadsheetId });
@@ -40,15 +59,16 @@ async function runSyncDailyStats(sheets: sheets_v4.Sheets, spreadsheetId: string
         return;
     }
 
-    // 2. Fetch ID (A), contactStatus (C), relationshipStatus (D), Deleted (P)
+    // 2. Fetch ID (A), contactStatus (C), relationshipStatus (D)
     const dataRange = await sheets.spreadsheets.values.get({
         spreadsheetId,
-        range: `${trackerSheetName}!A2:P`, // Skip header; P = Deleted for soft delete
+        range: `${trackerSheetName}!A2:D`, // Skip header
     });
 
     const rows = dataRange.data.values || [];
+    const archivedIds = await getArchivedCompanyIds(sheets);
 
-    // 3. Aggregate counts (exclude soft-deleted companies)
+    // 3. Aggregate counts (exclude archived companies)
     // Contact status counts and relationship status counts are independent:
     // a company contributes to one contact bucket AND one relationship bucket.
     let toContact = 0, contacted = 0, toFollowUp = 0, noReply = 0;
@@ -58,9 +78,7 @@ async function runSyncDailyStats(sheets: sheets_v4.Sheets, spreadsheetId: string
     rows.forEach((row) => {
         // Only count if Company ID (row[0]) exists
         if (!row[0] || !row[0].trim()) return;
-        // Exclude soft-deleted companies
-        const deleted = (row[15] || '').toString().trim().toUpperCase() === 'Y';
-        if (deleted) return;
+        if (archivedIds.has(row[0].trim())) return;
 
         total++;
 

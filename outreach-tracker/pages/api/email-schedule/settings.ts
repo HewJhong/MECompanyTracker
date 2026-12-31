@@ -1,11 +1,13 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getEmailScheduleSettings, saveEmailScheduleSettings } from '../../../lib/email-schedule';
 import { ScheduleSettings } from '../../../lib/schedule-calculator';
-import { requireEffectiveAdmin } from '../../../lib/authz';
+import { requireCommitteeMember, requireEffectiveAdmin } from '../../../lib/authz';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     try {
         if (req.method === 'GET') {
+            if (!(await requireCommitteeMember(req, res))) return;
+
             const settings = await getEmailScheduleSettings();
             return res.status(200).json({ settings });
         }

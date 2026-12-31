@@ -27,50 +27,47 @@ export default async function handler(
         const dbMetadata = await sheets.spreadsheets.get({ spreadsheetId: databaseSpreadsheetId });
         const { title: sheetName, sheetId } = getCompanyDatabaseSheet(dbMetadata.data.sheets);
 
-        // 2. Fetch existing rows (excluding header)
+        if (sheetId === undefined) {
+            throw new Error('Database sheet ID not available for sorting');
+        }
+
+        // 2. Read the Company IDs (excluding header) for the row count and log entry
         const dbResponse = await sheets.spreadsheets.values.get({
             spreadsheetId: databaseSpreadsheetId,
-            range: `${sheetName}!A2:N`,
+            range: `${sheetName}!A2:A`,
         });
+        const ids = (dbResponse.data.values || []).map(row => String(row[0] || '').trim());
 
-        const rows = dbResponse.data.values || [];
-
-        if (rows.length === 0) {
+        if (ids.length === 0) {
             return res.status(200).json({ success: true, message: 'No rows to sort' });
         }
 
-        // 3. Sort the rows by Company ID (Column A, which is rows[i][0])
-        const sortedRows = [...rows].sort((a, b) => {
-            const idA = a[0] ? String(a[0]).trim() : '';
-            const idB = b[0] ? String(b[0]).trim() : '';
-            return idA.localeCompare(idB);
-        });
-
-        // 4. Update the sheet via batchUpdate (Clear and Append is risky, UpdateCells is safer, but basic Update range is best)
-        // We update A2:N to overwrite everything below the header
-        await sheets.spreadsheets.values.update({
+        // 3. Let Sheets sort by Company ID. With no column bounds it moves whole rows,
+        // including formulas and formatting, instead of rewriting their displayed values.
+        await sheets.spreadsheets.batchUpdate({
             spreadsheetId: databaseSpreadsheetId,
-            range: `${sheetName}!A2:N`,
-            valueInputOption: 'USER_ENTERED',
             requestBody: {
-                values: sortedRows
-            }
+                requests: [{
+                    sortRange: {
+                        range: { sheetId, startRowIndex: 1 },
+                        sortSpecs: [{ dimensionIndex: 0, sortOrder: 'ASCENDING' }],
+                    },
+                }],
+            },
         });
-
-        // Optional: clear any trailing rows if the sortedRows length is smaller somehow (unlikely since we just reordered)
 
         // Log to Thread_History and Logs_DoNotEdit
         const trackerSpreadsheetId = process.env.SPREADSHEET_ID_2;
         if (trackerSpreadsheetId) {
             const now = new Date().toISOString();
             const actorName = formatActorLabel(ctx);
-            const firstId = sortedRows[0]?.[0] || 'ME-0001';
+            const firstId = ids.filter(Boolean).sort()[0] || 'ME-0001';
             await sheets.spreadsheets.values.append({
                 spreadsheetId: trackerSpreadsheetId,
                 range: 'Thread_History!A:D',
                 valueInputOption: 'RAW',
                 requestBody: {
-                    values: [[now, firstId, actorName, `Reorder rows: sorted ${sortedRows.length} rows in Database by Company ID`]],
+                    values: [[now, firstId, actorName, `Reorder rows: sorted ${ids.length} rows in Database by Company ID`]],
                 },
             });
             await sheets.spreadsheets.values.append({
@@ -78,7 +75,7 @@ export default async function handler(
                 range: 'Logs_DoNotEdit!A:E',
                 valueInputOption: 'RAW',
                 requestBody: {
-                    values: [[now, actorName, 'REORDER_ROWS', `Sorted ${sortedRows.length} rows in Database by Company ID`, JSON.stringify({ rowCount: sortedRows.length })]],
+                    values: [[now, actorName, 'REORDER_ROWS', `Sorted ${ids.length} rows in Database by Company ID`, JSON.stringify({ rowCount: ids.length })]],
                 },
             });
         }
@@ -89,7 +86,7 @@ export default async function handler(
 
         res.status(200).json({
             success: true,
-            message: `Successfully reordered ${sortedRows.length} rows.`
+            message: `Successfully reordered ${ids.length} rows.`
         });
 
     } catch (error: any) {

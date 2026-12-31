@@ -3,22 +3,28 @@
 # Promotion is intentionally a separate operation.
 # Run from repo root: ./outreach-tracker/deploy.sh
 # Or from outreach-tracker: ./deploy.sh
+# Requires GCLOUD_PROJECT (your Google Cloud project id) and REVISION_SUFFIX.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-PROJECT="${GCLOUD_PROJECT:-company-tracker-485803}"
+PROJECT="${GCLOUD_PROJECT:-}"
 REGION="${GCLOUD_REGION:-us-central1}"
 SERVICE="${CLOUD_RUN_SERVICE:-outreach-tracker}"
 REVISION_SUFFIX="${REVISION_SUFFIX:-}"
 REVISION_TAG="${REVISION_TAG:-}"
 MAINTENANCE_MODE="${MAINTENANCE_MODE:-1}"
 
+if [[ -z "$PROJECT" ]]; then
+  echo "GCLOUD_PROJECT is required (your Google Cloud project id)." >&2
+  exit 1
+fi
+
 if [[ -z "$REVISION_SUFFIX" ]]; then
   echo "REVISION_SUFFIX is required; refusing an implicit production deployment." >&2
-  echo "Example: REVISION_SUFFIX=sheets-freeze-bootstrap MAINTENANCE_MODE=1 ./outreach-tracker/deploy.sh" >&2
+  echo "Example: GCLOUD_PROJECT=YOUR_PROJECT_ID REVISION_SUFFIX=sheets-freeze-bootstrap MAINTENANCE_MODE=1 ./outreach-tracker/deploy.sh" >&2
   exit 1
 fi
 

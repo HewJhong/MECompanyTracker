@@ -86,13 +86,15 @@ export default async function handler(
             });
         } else {
             // Last row for this company — clear contact fields (F:R) to preserve the company base row.
-            // Keep P (Archived?) untouched.
-            await sheets.spreadsheets.values.update({
+            // Keep P (Archived) untouched.
+            await sheets.spreadsheets.values.batchUpdate({
                 spreadsheetId,
-                range: `${sheetName}!F${rowNumber}:R${rowNumber}`,
-                valueInputOption: 'USER_ENTERED',
                 requestBody: {
-                    values: [['', '', '', '', '', '', '', '', 'FALSE', '', '', '', '']],
+                    valueInputOption: 'USER_ENTERED',
+                    data: [
+                        { range: `${sheetName}!F${rowNumber}:O${rowNumber}`, values: [['', '', '', '', '', '', '', '', 'FALSE', '']] },
+                        { range: `${sheetName}!Q${rowNumber}:R${rowNumber}`, values: [['', '']] },
+                    ],
                 },
             });
         }

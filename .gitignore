@@ -30,6 +30,12 @@ githubactions_*.json
 Sample*.xlsx
 sample*.csv
 
+# Local contact lists and related scripts
+docs/*contacts*
+
+# Local run logs
+*.ndjson
+
 # Local data directories
 /data/
 /sample-data/
@@ -219,3 +225,6 @@ lib-cov
 
 # Sentry
 .sentryclirc
+
+# Blank spreadsheet templates, header rows only
+!sheet-templates/*.xlsx
